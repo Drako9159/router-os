@@ -44,7 +44,12 @@ add address=1.1.1.1 name=cloudflare-dns.com type=A
 add address=1.0.0.1 name=cloudflare-dns.com type=A
 add address=1.1.1.1 name=dns.cloudflare.com type=A
 add address=1.0.0.1 name=dns.cloudflare.com type=A
-
+# DNS para resolucion del cliente NTP
+/ip dns static
+add address=216.239.35.0 name=time.google.com type=A comment="Para NTP"
+add address=216.239.35.4 name=time.google.com type=A comment="Para NTP"
+add address=162.159.200.1 name=time.cloudflare.com type=A comment="Para NTP"
+add address=162.159.200.123 name=time.cloudflare.com type=A comment="Para NTP"
 
 # Algunos filtros de bloqueo y filtrado especial
 /ip firewall filter
@@ -74,7 +79,11 @@ add action=accept chain=forward comment="BYPASS FASTTRACKING NFAST" \
 # ----------------- 
 # Se activó un cliente de NTP para tener la hora correcta en el router y sincronizarla con servidores de tiempo confiables. Esto es importante para la seguridad y el registro de eventos en el sistema.
 /system ntp client
-set enabled=yes servers=time.google.com,time.cloudflare.com
+# set enabled=yes servers=time.google.com,time.cloudflare.com
+# Nueva configuracion ahora con sus direcciones ipv4
+set enabled=yes servers=216.239.35.0,216.239.35.4,162.159.200.1,162.159.200.123
+
+
 
 # Se activó NTP Server para que el router pueda actuar como servidor de tiempo para otros dispositivos en la red local, proporcionando una fuente confiable de sincronización horaria.
 /system ntp server
@@ -170,3 +179,8 @@ add name=shared directory=usb1 read-only=no \
 # Esto es para añadir un almacenamiento remoto y ponerlo como SMB, no es necesario para el funcionamiento del router, pero puede ser útil para compartir archivos en la red local.
 /disk
 add type=smb slot=shared smb-address=192.168.88.1 smb-share=myshare smb-user=nio smb-password=chocheman
+
+
+# Desactive el Peer de DNS y NTP para evitar usar los del modem o ISP
+/ip dhcp-client
+# Edita el defconf y desmarca Use Peer DNS, Use Peed NTP 

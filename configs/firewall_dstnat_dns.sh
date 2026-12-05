@@ -48,6 +48,42 @@ add action=drop chain=forward comment="Block identified VPNs for dnsfamily" \
 add action=reject chain=forward comment="Block QUIC UDP 443 for DNS-1113" \
     dst-port=443 protocol=udp reject-with=icmp-network-unreachable src-address-list=DNS-1113 place-before=[find comment="Block DNS over TLS (DoT) for Family"]
 
+
+# 1. Crear lista con las IPs de los principales resolvers DoH públicos (sin incluir 1.1.1.3 ni 1.0.0.3)
+/ip firewall address-list
+add address=8.8.8.8 list=DOH-RESOLVERS comment="Google DNS"
+add address=8.8.4.4 list=DOH-RESOLVERS comment="Google DNS"
+add address=1.1.1.1 list=DOH-RESOLVERS comment="Cloudflare Standard"
+add address=1.0.0.1 list=DOH-RESOLVERS comment="Cloudflare Standard"
+add address=1.1.1.2 list=DOH-RESOLVERS comment="Cloudflare Malware"
+add address=1.0.0.2 list=DOH-RESOLVERS comment="Cloudflare Malware"
+add address=9.9.9.9 list=DOH-RESOLVERS comment="Quad9"
+add address=149.112.112.112 list=DOH-RESOLVERS comment="Quad9"
+add address=208.67.222.222 list=DOH-RESOLVERS comment="OpenDNS"
+add address=208.67.220.220 list=DOH-RESOLVERS comment="OpenDNS"
+add address=94.140.14.14 list=DOH-RESOLVERS comment="AdGuard DNS"
+add address=94.140.15.15 list=DOH-RESOLVERS comment="AdGuard DNS"
+add address=45.90.28.0/24 list=DOH-RESOLVERS comment="NextDNS"
+add address=45.90.30.0/24 list=DOH-RESOLVERS comment="NextDNS"
+
+# 2. Bloquear tráfico DoH (TCP 443) hacia esos servidores para el grupo DNS-1113
+# Se coloca justo debajo de tu regla existente de DoT (puerto 853)
+/ip firewall filter
+add action=reject chain=forward comment="Block DoH TCP 443 to Public Resolvers for DNS-1113" \
+    dst-address-list=DOH-RESOLVERS dst-port=443 protocol=tcp reject-with=tcp-reset \
+    src-address-list=DNS-1113 \
+    place-before=[find comment="Bloquear puertos de tunel VPN WARP UDP"]
+
+# 3. Bloquear también el puerto 853 por UDP (DoQ - DNS over QUIC)
+add action=reject chain=forward comment="Block DNS over QUIC (DoQ) UDP 853 for DNS-1113" \
+    dst-port=853 protocol=udp reject-with=icmp-network-unreachable \
+    src-address-list=DNS-1113 \
+    place-before=[find comment="Bloquear puertos de tunel VPN WARP UDP"]
+
+
+
+
+
 # -------------------------------------------------------------------------------
 # GRUPO 2: CLOUDFLARE STANDARD DNS (1.1.1.1)
 # Filtra malware pero no contenido para adultos.
