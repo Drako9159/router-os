@@ -44,8 +44,8 @@ add action=drop chain=forward comment=\
 # Bloqueo de VPNs identificadas (IP/Dominio) para el grupo DNS-1113
 add action=drop chain=forward comment="Block identified VPNs for dnsfamily" \
     dst-address-list=blocked-vpns src-address-list=DNS-1113
-# Bloqueo de QUIC (UDP 443) para evitar bypass de DNS-1113
-add action=reject chain=forward comment="Block QUIC UDP 443 for DNS-1113" \
+# Bloqueo de QUIC (UDP 443) para evitar bypass de DNS-1113, recent change from reject to drop to prevent ICMP responses that may leak information
+add action=drop chain=forward comment="Block QUIC UDP 443 for DNS-1113" \
     dst-port=443 protocol=udp reject-with=icmp-network-unreachable src-address-list=DNS-1113 place-before=[find comment="Block DNS over TLS (DoT) for Family"]
 
 
@@ -65,6 +65,7 @@ add address=94.140.14.14 list=DOH-RESOLVERS comment="AdGuard DNS"
 add address=94.140.15.15 list=DOH-RESOLVERS comment="AdGuard DNS"
 add address=45.90.28.0/24 list=DOH-RESOLVERS comment="NextDNS"
 add address=45.90.30.0/24 list=DOH-RESOLVERS comment="NextDNS"
+
 
 # 2. Bloquear tráfico DoH (TCP 443) hacia esos servidores para el grupo DNS-1113
 # Se coloca justo debajo de tu regla existente de DoT (puerto 853)

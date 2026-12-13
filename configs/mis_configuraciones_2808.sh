@@ -183,4 +183,8 @@ add type=smb slot=shared smb-address=192.168.88.1 smb-share=myshare smb-user=nio
 
 # Desactive el Peer de DNS y NTP para evitar usar los del modem o ISP
 /ip dhcp-client
-# Edita el defconf y desmarca Use Peer DNS, Use Peed NTP 
+# Edita el defconf y desmarca Use Peer DNS, Use Peer NTP 
+
+
+
+
